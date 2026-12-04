@@ -1,0 +1,47 @@
+# Python cache and compiled files
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env
+.env.local
+
+# Logs and temp files
+*.log
+*.swp
+*.bak
+*.tmp
+*.cfg
+
+# Test, docs, and old/backup folders
+tests/
+docs/
+old/
+
+
+# Logs
+*.log
+logs/
+
+# Editor/project files
+.idea/
+.vscode/
+.DS_Store
+
+# Version control
+.git/
+.github/
+.gitignore
+
+# Docker files (no need to copy into image)
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Ignore README if not needed in image
+README.md
+scripts/

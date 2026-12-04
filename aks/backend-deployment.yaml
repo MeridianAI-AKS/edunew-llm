@@ -1,0 +1,191 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edutech-llm
+  namespace: ai-team
+  labels:
+    app: edutech-llm
+spec:
+  replicas: 1  # one replica for availability
+  selector:
+    matchLabels:  
+      app: edutech-llm
+  template:
+    metadata:
+      labels:
+        app: edutech-llm
+    spec:
+      nodeSelector:
+        agentpool: userpool  # Use user node pool for workloads
+      containers:
+      - name: edutech-llm
+        image: <ACR_LOGIN_SERVER>/edutech-llm:<IMAGE_TAG>
+        ports:
+        - containerPort: 5000
+          name: http
+        env:
+        - name: AUTH_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: auth-secret-key
+        - name: AZURE_FACE_API_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-face-api-endpoint
+        - name: AZURE_FACE_API_FACELIST_ID
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-face-api-facelist-id
+        - name: AZURE_FACE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-face-api-key
+        - name: AZURE_FACE_API_SUBSCRIPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-face-api-subscription-key
+        - name: BLOB_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: blob-connection-string
+        - name: CONTAINER_NAME_EMB
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: container-name-emb
+        - name: CONTAINER_NAME_FACE
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: container-name-face
+        - name: MONGODB_URI_MS
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: mongodb-uri-ms
+        - name: MONGODB_URI_RECURT
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: mongodb-uri-recurt
+        - name: PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: password
+        - name: CONTAINER_NAME_UPLOADS
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: container-name-uploads
+        - name: OCR_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: ocr-endpoint
+        - name: OCR_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: ocr-key
+        - name: AZURE_SPEECH_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-speech-key
+        - name: AZURE_SPEECH_REGION
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-speech-region
+        - name: AZURE_BLOB_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-blob-base-url
+        - name: AZURE_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-api-key
+        - name: AZURE_OPENAI_ENDPOINT_4omini
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-endpoint-4omini
+        - name: AZURE_OPENAI_ENDPOINT_40
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-endpoint-40
+        - name: AZURE_OPENAI_ENDPOINT_EMBEDDING
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-endpoint-embedding
+        - name: AZURE_OPENAI_API_VERSION_4O_MINI
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-api-version-4o-mini
+        - name: AZURE_OPENAI_API_VERSION_4O
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-api-version-4o
+        - name: AZURE_OPENAI_4O_DEPLOYMENT
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-4o-deployment
+        - name: AZURE_OPENAI_4O_MINI_DEPLOYMENT
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-4o-mini-deployment
+        - name: AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+          valueFrom:
+            secretKeyRef:
+              name: edutech-llm-secrets
+              key: azure-openai-embedding-deployment
+               
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "250m"  # 0.5 CPU core
+          limits:
+            memory: "2Gi" 
+            cpu: "2500m"  # 1 CPU core
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 300
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health  # Use /health for now - app is functional even if models still loading
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          timeoutSeconds: 15
+          failureThreshold: 30  # Allow up to 300 seconds for model loading (YOLO + Florence)
+
+
+
