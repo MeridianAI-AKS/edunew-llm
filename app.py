@@ -134,9 +134,10 @@ MONGODB_URI_RECURT = os.getenv("MONGODB_URI_RECURT")
  
 client_ms = MongoClient(MONGODB_URI_MS)
 client_recurt = MongoClient(MONGODB_URI_RECURT)
-db = client_ms["edulearn-mslearn"] # Default DB for quiz generation/MS Learn
- 
-db_recurt = client_recurt["merdiain_recurt"]
+# Database names come from the connection string's path (same as the backend), falling back to the original names
+db = client_ms.get_default_database("edulearn-mslearn") # Default DB for quiz generation/MS Learn
+
+db_recurt = client_recurt.get_default_database("merdiain_recurt")
 # ---------------------------------------------------------------------------
 # Misc globals
 # ---------------------------------------------------------------------------

@@ -42,10 +42,11 @@ router = APIRouter()
 
 def get_db_and_collection(quiz_source: str):
     """Return (db, collection) tuple for the given quiz source."""
+    # Database name comes from the connection string's path, falling back to the original names
     if quiz_source == "recruitment":
-        db = client_recurt["merdiain_recurt"]
+        db = client_recurt.get_default_database("merdiain_recurt")
     else:
-        db = client_ms["edulearn-mslearn"]
+        db = client_ms.get_default_database("edulearn-mslearn")
     return db, db["Face_Proctoring_Production"]
 
 
@@ -445,7 +446,7 @@ async def push_results_to_mongodb_periodically(session_id: str, results_storage:
 
     uri = os.getenv("MONGODB_URI_MS")
     mongo_client = MongoClient(uri)
-    collection = mongo_client["edulearn-mslearn"]["Emotion_Results"]
+    collection = mongo_client.get_default_database("edulearn-mslearn")["Emotion_Results"]
 
     while True:
         await asyncio.sleep(30)
