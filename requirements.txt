@@ -15,8 +15,8 @@ openai
 
 # -------- Face Recognition & Detection --------
 mediapipe==0.10.21
+mediapipe==0.10.21
 deepface==0.0.79
-tf-keras
 # face_recognition removed as per user request (dlib avoided)
 
 # -------- Database --------
@@ -24,7 +24,7 @@ pymongo
 mysql-connector-python
 
 # -------- Data & ML --------
-numpy
+numpy<2
 pandas
 scikit-learn
 scipy
@@ -37,7 +37,7 @@ deepface==0.0.79
 
 # 🔒 TensorFlow stack (2.12/2.15 not on PyPI for this platform; use 2.16 + app bootstrap)
 tensorflow==2.16.1
-tf-keras
+tf-keras==2.16.0
 protobuf>=4.25.3,<5
 # -------- Documents --------
 PyPDF2
